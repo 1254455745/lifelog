@@ -1,0 +1,5 @@
+# 行程记录 Mac 端（server.py / summ.py / studio.py / daydigest.py / geo.py 等）
+# 安装：lifelog/venv/bin/pip install -r lifelog/requirements.txt
+faster-whisper>=1.2
+numpy>=2.0
+sherpa-onnx>=1.12

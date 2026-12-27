@@ -1,0 +1,23 @@
+<svg viewBox="0 0 116 140" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="strap"><stop stop-color="#647184"/><stop offset=".09" stop-color="#96a4b6"/><stop offset=".23" stop-color="#bcc9d7"/><stop offset=".6" stop-color="#d6e1ea"/><stop offset=".88" stop-color="#c0cede"/><stop offset="1" stop-color="#93a5b9"/></linearGradient>
+    <linearGradient id="case" x1=".12" y1=".1" x2=".8" y2=".9"><stop stop-color="#e3e9f0"/><stop offset=".14" stop-color="#fcfeff"/><stop offset=".34" stop-color="#8793a1"/><stop offset=".57" stop-color="#d0d8e1"/><stop offset=".79" stop-color="#fcfdff"/><stop offset="1" stop-color="#59677a"/></linearGradient>
+    <linearGradient id="glass" x1=".14" y1="0" x2=".56" y2="1"><stop stop-color="#384250"/><stop offset=".49" stop-color="#131b27"/><stop offset=".85" stop-color="#070d14"/></linearGradient>
+    <linearGradient id="ear" x1="0" y1=".4" x2="1" y2=".5"><stop stop-color="#647081"/><stop offset=".08" stop-color="#e0e6eb"/><stop offset=".25" stop-color="#7d8ea3"/><stop offset=".55" stop-color="#edf2f6"/><stop offset=".87" stop-color="#f7faff"/><stop offset="1" stop-color="#727e8b"/></linearGradient>
+  </defs>
+  <g transform="rotate(12 58 70)">
+    <path d="M35 11Q35 6 40 6H75Q80 6 80 11V129Q80 134 75 134H40Q35 134 35 129Z" fill="url(#strap)" stroke="#919eae" stroke-width=".7"/>
+    <path d="M35.7 20H80M35.7 23H80M35.7 117H80M35.7 120H80" stroke="#536276" opacity=".24"/>
+    <path d="M27 43L31 19Q32 17 36 18L38 36M77 36L79 18Q83 17 84 19L88 43M27 97L31 121Q32 123 36 122L38 104M77 104L79 122Q83 123 84 121L88 97" fill="url(#ear)" stroke="#8492a7" stroke-width=".65"/>
+    <g transform="rotate(-25 57 70)">
+      <rect x="98" y="63" width="9" height="14" rx="3.2" fill="url(#case)" stroke="#647385" stroke-width=".9"/>
+      <path d="M101 66H106M101 68.5H106M101 71H106M101 73.5H106" stroke="#556071" stroke-width=".8"/>
+    </g>
+    <rect x="98" y="62" width="5" height="16" rx="2.5" transform="rotate(24 57 70)" fill="url(#case)" stroke="#778699"/>
+    <circle cx="57" cy="70" r="44.6" fill="url(#case)" stroke="#8290a3" stroke-width=".8"/>
+    <circle cx="57" cy="70" r="41.5" fill="#0f1721" stroke="#6e7883" stroke-width=".65"/>
+    <circle cx="57" cy="70" r="39.6" fill="url(#glass)" stroke="url(#case)" stroke-width=".38"/>
+    <circle cx="57" cy="70" r="35.6" stroke="#a8bed9" stroke-width="2.7" stroke-dasharray=".94 10.244" opacity=".49"/>
+    <path d="M32 70v.5m5-3v5m5-9v13m5-18v23m5-18v13m5-24v35m5-26v17m5-13v9m5-16v23m5-16v9m5-5v1" stroke="var(--watch-wave)" stroke-width="3.25" stroke-linecap="round"/>
+  </g>
+</svg>

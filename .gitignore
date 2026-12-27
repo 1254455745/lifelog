@@ -1,0 +1,31 @@
+# ===== 运行数据 / 个人隐私（绝不入库）=====
+lifelog/models/
+lifelog/venv/
+lifelog/__pycache__/
+lifelog/.deepseek_key
+lifelog/.workbuddy/
+lifelog/watch_music_backup/
+lifelog/phone/*.apk
+lifelog/*.log
+lifelog/常驻安装.log
+lifelog/.DS_Store
+
+# ===== 备份 / 独立工具（不属于本项目）=====
+_backups/
+wifi-watch/
+*.miora
+
+# ===== 构建产物 / 签名密钥 =====
+**/build/
+**/dist/
+**/keystore.jks
+**/*.apk
+**/*.idsig
+lifelog-menubar/*.app/
+lifelog-menubar/*.log
+
+# ===== 系统 / 通用 =====
+.DS_Store
+__pycache__/
+*.pyc
+*.log

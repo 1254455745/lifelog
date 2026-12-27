@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f8fc">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12151b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="按日期回看录音、文字稿、位置轨迹和行程总结。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%232565ef'/%3E%3Cpath d='M7 17v4m5-9v13m6-18v22m6-17v11m5-8v5' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>行程记录</title>
+<style>
+[[CSS]]
+</style>
+</head>
+<body>
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">跳到内容</a>
+<nav class="tabbar" aria-label="主导航">
+  <a class="brand" href="#home" data-go="home">
+    <span class="logo"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M7 17v4m5.5-9v13M18 7v22m5.5-17v11M29 15v5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>
+    <b>行程记录</b>
+  </a>
+  <div class="nav-list">
+    <button data-tab="home" class="on" aria-current="page"><i data-icon="home" data-size="21"></i><span>概览</span></button>
+    <button data-tab="studio"><i data-icon="studio" data-size="21"></i><span><span class="wide">录音</span>工作台</span></button>
+    <button data-tab="loc"><i data-icon="loc" data-size="21"></i><span>位置<span class="wide">轨迹</span></span></button>
+    <button data-tab="seg"><i data-icon="seg" data-size="21"></i><span>录音<span class="wide">库</span></span></button>
+    <button data-tab="sum"><i data-icon="sum" data-size="21"></i><span><span class="wide">行程</span>总结</span></button>
+    <button data-tab="rep"><i data-icon="rep" data-size="21"></i><span><span class="wide">活动</span>日报</span></button>
+  </div>
+  <div class="side-cal">
+    <section id="sideCal" class="calendar" aria-label="按日期浏览"></section>
+    <div class="cal-note"><i></i>有录音的日期</div>
+  </div>
+  <div class="side-foot">
+    <button data-panel="devices" class="device-link"><i data-icon="devices" data-size="20"></i>设备与同步<i data-icon="right" data-size="16"></i></button>
+    <div class="service-line" id="sideService"><i class="live-dot" id="serviceDot"></i><span id="serviceText">连接中…</span></div>
+  </div>
+</nav>
+<div class="app">
+  <header class="nav"><div class="nav-inner">
+    <h1 id="navCrumb">概览</h1>
+    <div class="nav-actions">
+      <div class="date-switch">
+        <button id="dayPrev" aria-label="前一天" title="前一天"><i data-icon="left"></i></button>
+        <button id="dateBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="datePopup" title="选择日期">
+          <i data-icon="calendar" class="wide"></i><span id="date"></span><i data-icon="down" data-size="14" class="compact"></i>
+        </button>
+        <button id="dayNext" aria-label="后一天" title="后一天"><i data-icon="right"></i></button>
+      </div>
+      <button id="dayToday" class="outline">今天</button>
+      <button class="icon-btn wide" id="refresh" aria-label="刷新数据" title="刷新数据"><i data-icon="refresh" data-size="17"></i></button>
+      <div class="nav-divider"></div>
+      <button class="watch-link" data-panel="devices" aria-label="查看设备与同步"><i data-icon="watch" data-size="20"></i><i id="sideDot" class="live-dot"></i><span class="wide" id="sideSub">连接中</span></button>
+    </div>
+  </div></header>
+  <main id="main" tabindex="-1">
+    <div class="upd" id="updateCard"><div><b id="upTitle">发现新版本</b><small id="upSub">可在这里直接更新。</small></div><button class="btn primary" id="btnUpdate">更新</button></div>
+    <div id="serviceError" class="notice" role="status" hidden><span>暂时无法连接服务，正在重试。</span><button class="link" data-action="retry">重新连接</button></div>
+    <div id="dayError" class="notice" role="status" hidden></div>
+    <div id="phoneMode" role="status" hidden><i class="live-dot"></i><span>手机本地记录</span><button class="link" data-panel="devices">连接与同步<i data-icon="right" data-size="14"></i></button></div>
+    <section class="tabpage on" id="page-home" aria-label="概览">
+      <div class="home-grid">
+        <section class="card day-hero" id="homeStudioEntry">
+          <div class="between">
+            <div><h2 class="section-label" id="homeLabel">录音总时长</h2><div class="duration" id="stMin">—</div></div>
+            <button class="btn primary" id="homeStudioGo" data-go="studio"><i data-icon="studio" data-size="19"></i><span>进入工作台</span></button>
+          </div>
+          <div class="activity" id="activity"><canvas id="homeWave" tabindex="0" role="slider" aria-label="按时间回听录音" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="0"></canvas><div id="homeWaveTip" hidden></div></div>
+          <div class="home-stats">
+            <button data-go="seg"><i data-icon="file" data-size="20"></i><span>录音文件</span><b id="stFiles">—</b></button>
+            <button data-go="studio"><i data-icon="text" data-size="20"></i><span>文字稿</span><b id="stLines">—</b></button>
+            <button data-go="loc"><i data-icon="loc" data-size="20"></i><span>位置点</span><b id="stLoc">—</b></button>
+          </div>
+        </section>
+        <section class="card watch-control" id="hero">
+          <div class="between"><h2>手表控制</h2><button class="link" data-panel="devices">设备管理<i data-icon="right" data-size="15"></i></button></div>
+          <div class="watch-display">
+            <div class="watch-art" aria-hidden="true">[[WATCH]]</div>
+            <div class="watch-status">
+              <div id="pill" class="pill"><i class="live-dot"></i><span id="pillText">连接中</span><span id="stBat"></span></div>
+              <div id="timer" class="timer off">00:00:00</div>
+              <span id="synced">—</span>
+            </div>
+          </div>
+          <div class="caption" id="caption" role="status">正在读取设备状态…</div>
+          <progress id="btBar" value="0" max="100" aria-label="接收手表录音" hidden></progress>
+          <div class="actions">
+            <button class="btn primary" id="btnConnect" aria-describedby="caption" hidden><i data-icon="bluetooth" data-size="17"></i><span id="connectText">连接手表</span></button>
+            <button class="btn btn-main" id="btnMain" disabled><span id="btnMainIcon" data-icon="record"></span><span id="btnMainText">开始录音</span></button>
+            <button class="btn outline" id="btnSync" disabled><i data-icon="refresh" data-size="16"></i>同步</button>
+          </div>
+        </section>
+        <section class="card recent">
+          <div class="between"><h2>最近录音</h2><button class="link" data-go="seg">查看全部<i data-icon="right" data-size="15"></i></button></div>
+          <div id="recentList"><div class="skeleton"></div></div>
+        </section>
+        <div class="home-aside">
+          <section class="card recap">
+            <div class="between"><h2><i data-icon="sum" data-size="20"></i>当日总结</h2><button class="link" data-go="sum" id="recapOpen">查看全文<i data-icon="right" data-size="15"></i></button></div>
+            <div id="recapText"><div class="skeleton"></div></div>
+          </section>
+          <section class="card loc-entry">
+            <div class="between"><h2><i data-icon="loc" data-size="20"></i>位置轨迹</h2><button class="link" data-go="loc">查看地图<i data-icon="right" data-size="15"></i></button></div>
+            <div id="homeLoc"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+    <section class="tabpage" id="page-studio" aria-label="录音工作台">
+      <div id="stPrepare" class="card loading" role="status" hidden><i class="sum-spin"></i><div><b id="stPrepTitle">正在读取录音</b><p id="stPrepMsg"></p><div class="sp-bar"><i id="stPrepBar"></i></div></div></div>
+      <div id="stError" class="card empty" role="status" hidden></div>
+      <div id="stWarning" class="notice" role="status" hidden></div>
+      <div id="stBody" hidden>
+        <section class="card player-card" aria-label="连续播放">
+          <div class="pc-top">
+            <div class="pc-info"><b id="stNow" class="pc-now">00:00:00</b><span id="stMeta" class="pc-meta"></span></div>
+            <div class="pc-ctrl">
+              <button class="pc-icon" id="stPrevUtt" aria-label="上一段" title="上一段 ["><i data-icon="prev" data-size="23"></i></button>
+              <button class="pc-icon delta" id="stBack" aria-label="后退 3 秒" title="后退 3 秒 ←"><i data-icon="back" data-size="25"></i><b>3</b></button>
+              <button class="pp big" id="stPlay" aria-label="播放"><i data-icon="play"></i></button>
+              <button class="pc-icon delta" id="stFwd" aria-label="前进 3 秒" title="前进 3 秒 →"><i data-icon="forward" data-size="25"></i><b>3</b></button>
+              <button class="pc-icon" id="stNextUtt" aria-label="下一段" title="下一段 ]"><i data-icon="next" data-size="23"></i></button>
+            </div>
+            <div class="pc-extra">
+              <button class="icon-btn wide" data-panel="shortcuts" title="键盘快捷键" aria-label="键盘快捷键"><i data-icon="keyboard" data-size="21"></i></button>
+              <button class="icon-btn" id="stSource" title="打开这段完整录音" aria-label="打开这段完整录音"><i data-icon="file" data-size="19"></i></button>
+              <label class="select speed"><select id="stSpeed" aria-label="播放速度"><option value="0.75">0.75×</option><option value="1" selected>1.0×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2.0×</option></select><i data-icon="down" data-size="14"></i></label>
+            </div>
+          </div>
+          <div class="tl-wrap">
+            <div class="tl-scroll" id="tlScroll" tabindex="0" role="slider" aria-label="完整录音时间轴：显示当天全部声音，彩色标出有文字的位置" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="tl-inner" id="tlInner"><canvas id="tlBase"></canvas><canvas id="tlOver"></canvas><div class="tl-cursor" id="tlCursor"></div></div>
+            </div>
+            <div class="tl-hbar" id="tlHbar" role="scrollbar" aria-controls="tlScroll" aria-orientation="horizontal" aria-label="横向滚动时间轴（拖动查看其他时段）" hidden><div class="tl-hthumb" id="tlHthumb"></div></div>
+            <button class="outline" id="returnCursor" hidden><i data-icon="center" data-size="15"></i>回到播放处</button>
+          </div>
+          <div class="tl-tools">
+            <div class="legend">
+              <span><i class="dot me"></i>我</span><span><i class="dot other"></i>他人</span><span><i class="dot unk"></i>未确定</span><span title="有声音但没有识别出文字，仍可播放"><i class="dot sound"></i>无文字</span><span title="完整录音里没有检测到说话的部分"><i class="dot mute"></i>无声</span>
+            </div>
+            <div id="stTime"></div>
+            <div class="zoom"><button id="tlZoomOut" aria-label="缩小音轨" title="缩小音轨"><i data-icon="minus" data-size="16"></i></button><button id="tlZoomFit" aria-pressed="false" title="切换全天全览与细节">全览</button><button id="tlZoomIn" aria-label="放大音轨" title="放大音轨"><i data-icon="plus" data-size="16"></i></button></div>
+          </div>
+          <div class="overview" id="ovWrap"><span>全天分布</span><div class="ov-part"><canvas id="ovCanvas" tabindex="0" role="slider" aria-label="按当天时间定位" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="0"></canvas><i id="ovCursor"></i></div></div>
+        </section>
+        <div class="studio-grid">
+          <section class="card tr-card">
+            <div class="tr-toolbar">
+              <h2>文字稿 <span class="tb-sub" id="stTrMeta"></span></h2>
+              <div class="tr-filters">
+                <label class="search"><i data-icon="search" data-size="16"></i><input id="trSearch" type="search" placeholder="搜索文字稿" aria-label="搜索文字稿" autocomplete="off"><kbd>/</kbd></label>
+                <label class="select speaker-select"><i data-icon="filter" data-size="16"></i><select id="speakerFilter" aria-label="筛选说话人"><option value="all">全部说话人</option></select><i data-icon="down" data-size="14"></i></label>
+              </div>
+              <button class="icon-btn follow" id="stFollow" aria-pressed="true" title="跟随播放" aria-label="跟随播放"><i data-icon="center" data-size="18"></i></button>
+            </div>
+            <div class="filter-info" id="filterInfo" hidden></div>
+            <div id="stTrList" class="tr-list st-tr-list" tabindex="0" aria-label="文字稿列表"></div>
+          </section>
+          <aside class="studio-side">
+            <section class="card scene-card">
+              <div class="between"><h2>片段分布</h2><button class="link" data-panel="voice" id="stVpBtn">我的声纹<i data-icon="right" data-size="15"></i></button></div>
+              <div id="stInfoBody"></div>
+            </section>
+            <section class="card scene-card">
+              <div class="between"><h2>当日总结</h2><button class="link" id="stSumBtn" data-go="sum">查看全文<i data-icon="right" data-size="15"></i></button></div>
+              <div id="stSumBody"></div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </section>
+    <section class="tabpage" id="page-rep" aria-label="活动日报">
+      <div class="rep-grid">
+        <section class="card rep-main">
+          <div class="rep-head">
+            <div class="rep-head-l">
+              <h2 id="repTitle">活动日报</h2>
+              <div class="rep-meta" id="repMeta"></div>
+            </div>
+            <div class="segmented" id="repKind" role="tablist" aria-label="查看日报或证据包" hidden>
+              <button type="button" data-kind="report" class="on" role="tab" aria-selected="true">日报</button>
+              <button type="button" data-kind="digest" role="tab" aria-selected="false">证据包</button>
+            </div>
+          </div>
+          <div id="repState" class="rep-state" role="status" hidden></div>
+          <div id="repNotice" class="notice rep-notice" role="status" hidden></div>
+          <div id="repBody" class="rep-body"><div class="skeleton"></div></div>
+        </section>
+        <aside class="rep-side">
+          <section class="card rep-recent">
+            <div class="between rep-recent-head"><h2>最近日报</h2><span class="minor" id="repCount"></span></div>
+            <div id="repList"><div class="skeleton"></div></div>
+          </section>
+          <section class="card rep-note">
+            <h2><i data-icon="spark" data-size="18"></i>自动生成</h2>
+            <p id="repNote">手表把录音传到电脑后，电脑会在本地补转写、识别声音线索并整理成证据包，再由 WorkBuddy 写成活动日报；也可以点上方「证据包」查看原始线索。</p>
+            <div id="repWorker" class="rep-worker minor"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+    <section class="tabpage" id="page-loc" aria-label="位置轨迹">
+      <div class="loc-grid">
+        <section class="card mapcard">
+          <div class="between"><h2>全天轨迹</h2><span class="minor" id="locInfo"></span></div>
+          <div id="map" role="group" tabindex="0" aria-label="轨迹地图。用方向键逐点查看，回车回听对应录音，加减键缩放。">
+            <div id="mapTiles"></div><canvas id="mapCv" aria-label="所选日期位置轨迹"></canvas>
+            <div id="mapEmpty"><div class="empty"><i data-icon="pin" data-size="29"></i><b id="mapEmptyTxt">正在读取位置</b></div></div>
+            <div id="mapStatus" hidden>离线轨迹 · 未加载底图</div>
+            <div id="mapPick" hidden>
+              <span id="pickTime" aria-live="polite"></span>
+              <button type="button" class="link" id="pickPlay"><i data-icon="play" data-size="15"></i>回听</button>
+              <button type="button" class="icon-btn" id="pickClose" aria-label="取消选中位置"><i data-icon="close" data-size="15"></i></button>
+            </div>
+            <div class="mapctl">
+              <button id="mIn" aria-label="放大地图" title="放大"><i data-icon="plus" data-size="19"></i></button>
+              <button id="mOut" aria-label="缩小地图" title="缩小"><i data-icon="minus" data-size="19"></i></button>
+              <button id="mLoc" aria-label="显示全部轨迹" title="显示全部轨迹"><i data-icon="fit" data-size="18"></i></button>
+              <button id="mLast" aria-label="最后一个位置" title="最后一个位置"><i data-icon="center" data-size="19"></i></button>
+            </div>
+          </div>
+          <div class="map-foot">
+            <div class="legend"><span><i class="dot watch"></i>手表</span><span><i class="dot me"></i>手机</span><span><i class="dot mix"></i>混合</span></div>
+            <div class="minor" id="mapRange"></div>
+          </div>
+          <p id="mapGap" class="minor" hidden>虚线连接的是间隔超过 20 分钟的位置点，途中路线未知。</p>
+        </section>
+        <section class="card loc-right">
+          <div class="between"><h2>地点记录 <span id="locLogHint" class="minor"></span></h2><button class="icon-btn" id="locOrder" title="切换时间顺序" aria-label="切换时间顺序"><i data-icon="sort" data-size="17"></i></button></div>
+          <div id="locLogList" tabindex="0"><div class="skeleton"></div></div>
+        </section>
+      </div>
+    </section>
+    <section class="tabpage" id="page-seg" aria-label="录音库">
+      <div class="card library">
+        <div class="library-head between">
+          <div><h2>原始录音 <span id="segTotal" class="minor"></span></h2></div>
+          <div class="lib-tools">
+            <div class="segmented" id="segFilters" aria-label="筛选录音"><button data-filter="all" class="on" aria-pressed="true">全部</button><button data-filter="text" aria-pressed="false">有文字</button><button data-filter="silent" aria-pressed="false">无文字</button><button data-filter="pending" aria-pressed="false">待转写</button></div>
+            <button class="order-btn" id="segOrder" aria-label="切换录音排序"><i data-icon="sort" data-size="16"></i><span>最新在前</span></button>
+          </div>
+        </div>
+        <div class="lib-labels"><span></span><span>录音时间</span><span>音频波形</span><span>文字稿</span><span>存储位置</span><span>时长</span><span></span></div>
+        <div id="segList"><div class="skeleton"></div></div>
+      </div>
+    </section>
+    <section class="tabpage" id="page-sum" aria-label="行程总结">
+      <div class="sum-grid">
+        <section class="card sum-right">
+          <div class="between">
+            <h2>已存总结 <span class="minor" id="sumCount"></span></h2>
+            <div class="segmented" id="sumScope" aria-label="查看总结范围"><button class="on" data-scope="day" aria-pressed="true">当日</button><button data-scope="all" aria-pressed="false">全部日期</button></div>
+          </div>
+          <div id="sumList"><div class="skeleton"></div></div>
+        </section>
+        <section class="card sum-left" id="generator">
+          <button id="genToggle" aria-expanded="false" aria-controls="genFields"><i data-icon="spark" data-size="18"></i><span>选择时段生成总结</span><i data-icon="down" data-size="16"></i></button>
+          <div id="genFields">
+          <div class="between"><h2>生成总结</h2><i data-icon="spark" data-size="20"></i></div>
+          <p id="sumDayLabel"></p>
+          <div class="segmented" id="sumRangeMode"><button data-mode="all" id="btnSumToday" class="on" aria-pressed="true">全天</button><button data-mode="custom" aria-pressed="false">自选时段</button></div>
+          <div class="sum-range" id="sumRange" hidden>
+            <label>开始时间<input type="time" id="sumFrom" step="1"></label>
+            <span>–</span>
+            <label>结束时间<input type="time" id="sumTo" step="1"></label>
+          </div>
+          <p id="sumHint" class="minor"></p>
+          <button class="btn primary" id="btnSum"><i data-icon="spark"></i><span id="btnSumText">生成总结</span></button>
+          <div id="sumProg" class="sum-prog" role="status"></div>
+          <div id="summaryKey" hidden>这台 Mac 尚未配置 DeepSeek 密钥，已保存的总结仍可查看。</div>
+          <p class="minor" id="sumPrivacy">录音在 Mac 上转写。生成时会将所选时段的文字稿和相关地点信息发送给 DeepSeek。</p>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+</div>
+<dialog id="datePopup" aria-label="选择日期">
+  <section id="popupCal" class="calendar"></section>
+  <div class="between"><button class="link" data-action="latest">最近录音日</button><button class="link" data-action="today">回到今天</button></div>
+</dialog>
+<dialog id="drawer" aria-labelledby="drawerTitle">
+  <div class="between drawer-head"><h2 id="drawerTitle"></h2><button class="icon-btn" aria-label="关闭" data-dismiss><i data-icon="close" data-size="20"></i></button></div>
+  <section id="devices" class="drawer-page" hidden>
+    <button class="device-overview" data-go="home"><i data-icon="watch" data-size="24"></i><div><b id="watchLine">手表</b><small id="watchStatus">查看录音控制</small></div><i data-icon="right"></i></button>
+    <div id="dataCard">
+      <div class="drow" id="rowBt" hidden><div class="ri-t"><b>蓝牙直连<i class="live-dot" id="btDot"></i></b><small id="btSub"></small></div><button class="ri-btn" id="btnBt" aria-describedby="btSub" hidden>连接手表</button></div>
+      <div class="drow" id="rowBg" hidden><div class="ri-t"><b id="bgLabel">后台接收</b><small id="bgSub"></small></div><button id="btnBg" class="switch" role="switch" aria-labelledby="bgLabel" aria-checked="false" aria-describedby="bgSub"></button></div>
+      <div class="drow" id="rowLocAll" hidden><div class="ri-t"><b id="locAllLabel">全天记录位置</b><small id="locAllSub"></small></div><button id="btnLocAll" class="switch" role="switch" aria-labelledby="locAllLabel" aria-checked="false" aria-describedby="locAllSub"></button></div>
+      <div class="drow" id="rowAccess" hidden><div class="ri-t"><b>应用权限</b><small id="accessText"></small></div><button class="ri-btn" id="btnAccess">系统设置</button></div>
+      <div class="drow" id="rowHotspot" hidden><div class="ri-t"><b>手机热点</b><small>手表连上热点后，可以在外出时同步数据。</small></div><button class="ri-btn" id="btnHotspot">设置热点</button></div>
+      <div class="drow" id="rowDaemon"><div class="ri-t"><b id="daemonLabel">Mac 服务<i class="live-dot" id="daemonDot"></i></b><small id="daemonLine">正在检查…</small></div></div>
+      <div class="drow" id="rowMacToPhone" hidden><div class="ri-t"><b>从 Mac 补到手机</b><small>仅补最近 3 天缺少的录音，每次最多 300 MB。</small></div><button class="ri-btn" id="btnBackfill">补到手机</button></div>
+      <div class="drow" id="rowPhoneToMac" hidden><div class="ri-t"><b>从手机补到 Mac</b><small id="pushSub">仅传回电脑上缺少的录音。</small></div><button class="ri-btn" id="btnPush">补到 Mac</button></div>
+      <a class="drow" id="rowApk" href="/phone.apk" hidden><div class="ri-t"><b>安卓手机应用</b><small id="apkSub">安装后可控制手表、同步录音。</small></div><span class="ri-btn">下载</span></a>
+      <div class="drow ver-row"><div class="ri-t"><small id="verLine">正在检查版本…</small></div></div>
+    </div>
+    <button id="refreshMobile" class="btn outline compact" data-action="retry"><i data-icon="refresh"></i>刷新数据</button>
+  </section>
+  <section id="voice" class="drawer-page" hidden>
+    <div id="stVoiceBody"></div>
+    <p>找到一条能清晰听到自己声音的句子，点击右侧的更多按钮，再选择“这是我说的”。工作台会重新标注当天的说话人。</p>
+    <p>系统根据声音相似度判断，短句和嘈杂环境可能影响结果。点击重置会移除当前声纹，之后可根据当天的主要说话人重新识别。</p>
+    <button class="btn outline" id="vpReset">重置声纹</button>
+  </section>
+  <section id="shortcuts" class="drawer-page" hidden>
+    <dl><dt>播放或暂停</dt><dd><kbd>空格</kbd></dd><dt>后退或前进 3 秒</dt><dd><kbd>←</kbd><kbd>→</kbd></dd><dt>上一段或下一段</dt><dd><kbd>[</kbd><kbd>]</kbd></dd><dt>搜索文字稿</dt><dd><kbd>/</kbd></dd><dt>切换搜索结果</dt><dd><kbd>↑</kbd><kbd>↓</kbd></dd><dt>播放选中的句子</dt><dd><kbd>Enter</kbd></dd><dt>关闭弹窗或清空搜索</dt><dd><kbd>Esc</kbd></dd></dl>
+    <p>时间轴显示当天完整录音：淡灰色波形是全部声音，紫色是检测到人声但没有识别出文字的部分，蓝色、橙色和灰色标出不同说话人的文字。</p>
+    <p>文字稿会跟着播放自动高亮，并自动滚动到当前这一句。点击文件图标可以回到完整录音。</p>
+  </section>
+</dialog>
+<dialog id="lineMenu" aria-label="句子操作">
+  <div class="line-stamp" id="lineStamp"></div>
+  <button data-line="copy"><i data-icon="copy"></i>复制这句话</button>
+  <button data-line="source"><i data-icon="file"></i>回听完整录音</button>
+  <button data-line="voice"><i data-icon="person"></i>这是我说的</button>
+</dialog>
+<dialog id="ask" aria-labelledby="askTitle" aria-describedby="askText">
+  <h2 id="askTitle"></h2><p id="askText"></p>
+  <form method="dialog"><button class="btn outline" value="cancel" autofocus>取消</button><button id="askOK" class="btn primary" value="yes">确定</button></form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="tlTip" role="tooltip" hidden></div>
+<script>
+(function(){
+  'use strict';
+[[JS]]
+})();
+</script>
+</body>
+</html>
